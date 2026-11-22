@@ -227,7 +227,7 @@ on the slowest site at one request every <!--nb:live_read_request_seconds-->2.5<
 | [fetch_bayut_aqarmap.py](fetch_bayut_aqarmap.py) | The weekly browser run for Bayut Egypt and Aqarmap |
 | [dags/egypt_prices.py](dags/egypt_prices.py) | The weekly Airflow DAG `egypt_real_estate_prices` |
 | [sql/schema.sql](sql/schema.sql) | The bronze, silver and gold tables and the gold views |
-| [docs/layers.svg](docs/layers.svg) | The bronze, silver and gold layers |
+| [docs/architecture.drawio.svg](docs/architecture.drawio.svg) | The bronze, silver and gold layers, and what runs them |
 | [config/client.yaml](config/client.yaml) | Every client value: the areas and each site's search address for them, the sites and their pace, the rules, the schedule, the colours |
 | [data/input/](data/input/) | Our units ([columns](data/input/README.md)), checked before the warehouse is touched |
 | [make_units.py](make_units.py) | How our units were made (run once) |
@@ -237,13 +237,19 @@ on the slowest site at one request every <!--nb:live_read_request_seconds-->2.5<
 
 ## 🏗️ For engineers
 
-Every table in the warehouse, the tables it is built from, and its row count after the run for the week of 4 October 2026:
+The sources, the three layers and what runs them:
 
-![Data flow, table by table](docs/data-flow.svg)
+![High level architecture: six listing sites and two client files feed Bronze (raw pages on disk and bronze.fetch_log), Silver (6 checked tables, 6 CHECK constraints) and Gold on PostgreSQL 17 (2 facts, 5 dimensions, 6 views), read by Power BI, the notebook and the report task; Airflow runs the weekly DAG](docs/architecture.drawio.svg)
 
-The star schema Power BI reads:
+Every table and view in the warehouse and the tables it is built from, one line per read in the code:
 
-![The star schema](docs/data-model.svg)
+![Data flow: the pages on disk load bronze.fetch_log and four silver tables, client.yaml and our_units.csv load silver.area and silver.our_unit, gold.build() fills five dimensions and two facts, six gold views read the facts, and Power BI loads 12 gold tables and views](docs/data-flow.drawio.svg)
+
+The star schema of the gold layer, every column with its type and keys:
+
+![Star schema: fact_listing_price references dim_site, dim_week, dim_area, dim_compound and dim_property_type; fact_our_unit references dim_area, dim_compound and dim_property_type](docs/star-schema.drawio.svg)
+
+Power BI loads the facts through `gold.pooled_listing_price`, which leaves out a Bayut Egypt row that copies a Dubizzle ad.
 
 ## 🗂️ Data
 

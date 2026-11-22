@@ -10,8 +10,8 @@
     text { font-family: "Segoe UI", -apple-system, Helvetica, Arial, sans-serif; }
     .wave { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 2 10; animation: flow 6s linear infinite; }
     @keyframes flow { to { stroke-dashoffset: -120; } }
-    .pulse { animation: pulse 2s ease-in-out infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .pulse { animation: pulse 3s ease-in-out infinite; transform-origin: 500px 62px; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
   </style>
 
   <rect width="1000" height="150" rx="22" fill="url(#bg)"/>
@@ -21,8 +21,18 @@
   <circle cx="365" cy="88" r="4" fill="#E2E8F0"/>
   <circle cx="660" cy="92" r="4" fill="#E2E8F0"/>
   <circle cx="860" cy="66" r="4" fill="#E2E8F0"/>
-  <circle cx="500" cy="62" r="22" fill="none" stroke="#5EEAD4" stroke-opacity="0.6" stroke-width="1.6"/>
-  <circle cx="500" cy="62" r="7" fill="#4ADE80" class="pulse"/>
+
+  <g class="pulse" stroke="#93C5FD" stroke-opacity="0.85" stroke-width="1.6">
+    <line x1="500" y1="62" x2="464" y2="34"/>
+    <line x1="500" y1="62" x2="536" y2="34"/>
+    <line x1="500" y1="62" x2="464" y2="90"/>
+    <line x1="500" y1="62" x2="536" y2="90"/>
+    <circle cx="500" cy="62" r="17" fill="#1E3A8A"/>
+    <circle cx="464" cy="34" r="8" fill="#0F172A"/>
+    <circle cx="536" cy="34" r="8" fill="#0F172A"/>
+    <circle cx="464" cy="90" r="8" fill="#0F172A"/>
+    <circle cx="536" cy="90" r="8" fill="#0F172A"/>
+  </g>
 
   <text x="500" y="130" font-size="14" fill="#CBD5E1" text-anchor="middle">Price every unit against its market, every week.</text>
 </svg>
