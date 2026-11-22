@@ -227,7 +227,7 @@ on the slowest site at one request every <!--nb:live_read_request_seconds-->2.5<
 | [fetch_bayut_aqarmap.py](fetch_bayut_aqarmap.py) | The weekly browser run for Bayut Egypt and Aqarmap |
 | [dags/egypt_prices.py](dags/egypt_prices.py) | The weekly Airflow DAG `egypt_real_estate_prices` |
 | [sql/schema.sql](sql/schema.sql) | The bronze, silver and gold tables and the gold views |
-| [docs/architecture.drawio.svg](docs/architecture.drawio.svg) | The bronze, silver and gold layers, and what runs them |
+| [docs/architecture.drawio.svg](docs/architecture.drawio.svg) | The tools: scrapers, the PostgreSQL warehouse, Airflow, Power BI and the notebook |
 | [config/client.yaml](config/client.yaml) | Every client value: the areas and each site's search address for them, the sites and their pace, the rules, the schedule, the colours |
 | [data/input/](data/input/) | Our units ([columns](data/input/README.md)), checked before the warehouse is touched |
 | [make_units.py](make_units.py) | How our units were made (run once) |
@@ -237,13 +237,13 @@ on the slowest site at one request every <!--nb:live_read_request_seconds-->2.5<
 
 ## 🏗️ For engineers
 
-The sources, the three layers and what runs them:
+The tools and what each one does:
 
-![High level architecture: six listing sites and two client files feed Bronze (raw pages on disk and bronze.fetch_log), Silver (6 checked tables, 6 CHECK constraints) and Gold on PostgreSQL 17 (2 facts, 5 dimensions, 6 views), read by Power BI, the notebook and the report task; Airflow runs the weekly DAG](docs/architecture.drawio.svg)
+![High level architecture: Airflow runs the Python scrapers, which read six listing sites (Bayut and Aqarmap by hand in a browser), and the PostgreSQL 17 warehouse (bronze, silver and gold), which also loads the client files; Power BI and the notebook read the gold layer](docs/architecture.drawio.svg)
 
-Every table and view in the warehouse and the tables it is built from, one line per read in the code:
+The weekly run, step by step:
 
-![Data flow: the pages on disk load bronze.fetch_log and four silver tables, client.yaml and our_units.csv load silver.area and silver.our_unit, gold.build() fills five dimensions and two facts, six gold views read the facts, and Power BI loads 12 gold tables and views](docs/data-flow.drawio.svg)
+![Data flow: Airflow reads four sites and a browser run reads Bayut and Aqarmap, both into bronze; load_silver checks every row into silver; build_gold rebuilds the gold star; the report task and Power BI read gold](docs/data-flow.drawio.svg)
 
 The star schema of the gold layer, every column with its type and keys:
 
